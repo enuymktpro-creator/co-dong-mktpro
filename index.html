@@ -603,7 +603,8 @@ function showLogin(msg) {
   document.getElementById('main').innerHTML = '<div class="card" style="max-width:460px;margin:40px auto;text-align:center;padding:28px">' +
     '<h2 style="margin-top:0">Đăng nhập để xem dữ liệu</h2><p class="muted">Dùng Gmail đã được chia sẻ file <b>Cẩm nang Cơ Động</b>. Ai có quyền sửa file thì tick được trên web.</p>' +
     (msg ? '<div class="err">' + esc(msg) + '</div>' : '') +
-    '<button class="btn" style="padding:10px 20px;font-size:16px" onclick="doLogin()">Đăng nhập bằng Google</button></div>';
+    '<button class="btn" style="padding:10px 20px;font-size:16px" onclick="doLogin()">Đăng nhập bằng Google</button>' +
+    '<p class="muted" style="margin-top:14px"><a href="privacy.html" style="color:inherit">Chính sách quyền riêng tư</a></p></div>';
 }
 function doLogin() {
   CoDongAuth.signIn().then(load).catch(function (e) { showLogin(errMsg(e)); });
