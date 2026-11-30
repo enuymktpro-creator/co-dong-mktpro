@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cơ Động MKTPRO</title>
+  <meta charset="utf-8">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+  :root {
+    --red: #980000; --red-2: #b3261e; --peach: #fce5cd; --peach-2: #fdf2e6;
+    --ink: #1f1f1f; --ink-2: #5f5f5f; --line: #e6dcd2; --bg: #faf7f4; --card: #fff;
+    --ok: #1e7b34; --ok-bg: #e3f1e5; --bad: #a3181e; --bad-bg: #fbe3e1; --warn: #8a5a00; --warn-bg: #fdf0d5;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Roboto Condensed", "Segoe UI", Roboto, Arial, sans-serif; color: var(--ink); background: var(--bg); font-size: 15px; }
+  header { background: var(--red); color: #fff; padding: 12px 20px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; position: sticky; top: 0; z-index: 10; }
+  header h1 { font-size: 20px; margin: 0; font-weight: 700; letter-spacing: .3px; }
+  header .who { margin-left: auto; font-size: 13px; opacity: .9; display: flex; gap: 10px; align-items: center; }
+  header .badge { background: rgba(255,255,255,.18); padding: 3px 8px; border-radius: 99px; }
+  nav { display: flex; gap: 4px; padding: 0 20px; background: #fff; border-bottom: 1px solid var(--line); overflow-x: auto; position: sticky; top: 52px; z-index: 9; }
+  nav button { border: 0; background: none; padding: 12px 14px; font: inherit; font-weight: 600; color: var(--ink-2); cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap; }
+  nav button.on { color: var(--red); border-bottom-color: var(--red); }
+  main { padding: 18px 20px 60px; max-width: 1280px; margin: 0 auto; }
+  h2 { font-size: 18px; margin: 22px 0 10px; color: var(--red); }
+  h2:first-child { margin-top: 4px; }
+  .muted { color: var(--ink-2); font-size: 13px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+  select, input[type=text], input[type=date], input[type=number], input[type=url] { font: inherit; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  input[type=number] { width: 70px; }
+  .btn { font: inherit; font-weight: 600; border: 1px solid var(--red); background: var(--red); color: #fff; padding: 7px 14px; border-radius: 8px; cursor: pointer; }
+  .btn.ghost { background: #fff; color: var(--red); }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
+  .card h3 { margin: 0 0 8px; font-size: 16px; display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+  .kv { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-size: 14px; }
+  .kv b { text-align: right; }
+  .pill { display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 99px; white-space: nowrap; }
+  .pill.ok { background: var(--ok-bg); color: var(--ok); }
+  .pill.bad { background: var(--bad-bg); color: var(--bad); }
+  .pill.warn { background: var(--warn-bg); color: var(--warn); }
+  .pill.gray { background: #eee; color: #555; }
+  .money { font-weight: 700; color: var(--bad); }
+  .money.zero { color: var(--ink-2); font-weight: 400; }
+  .tbl-wrap { overflow-x: auto; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+  th { background: var(--peach); font-weight: 700; font-size: 13px; position: sticky; top: 0; }
+  td.c, th.c { text-align: center; }
+  td.r, th.r { text-align: right; }
+  tr:last-child td { border-bottom: 0; }
+  input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--red); cursor: pointer; }
+  input[type=checkbox]:disabled { cursor: default; }
+  .progress { height: 8px; background: #eee; border-radius: 99px; overflow: hidden; margin: 4px 0 2px; }
+  .progress i { display: block; height: 100%; background: var(--red-2); }
+  .progress.full i { background: var(--ok); }
+  .weeks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 10px; }
+  .week { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: #fff; }
+  .week.now { border-color: var(--red); box-shadow: 0 0 0 1px var(--red) inset; background: var(--peach-2); }
+  .week.late { background: var(--bad-bg); }
+  .week h4 { margin: 0 0 6px; font-size: 13px; display: flex; justify-content: space-between; }
+  .item { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; padding: 3px 0; line-height: 1.3; }
+  .item input { margin-top: 1px; flex: none; }
+  .links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .links label { font-size: 12px; color: var(--ink-2); display: block; }
+  .links input { width: 100%; }
+  .links a { font-size: 13px; word-break: break-all; }
+  .task { display: grid; grid-template-columns: 90px 1fr auto; gap: 10px; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--line); background: #fff; }
+  .task:last-child { border-bottom: 0; }
+  .task .gio { font-weight: 700; color: var(--red); }
+  .task .t { font-weight: 600; }
+  .list { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .empty { padding: 18px; text-align: center; color: var(--ink-2); background: #fff; border: 1px dashed var(--line); border-radius: var(--radius); }
+  .err { background: var(--bad-bg); color: var(--bad); padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; }
+  .note { background: var(--warn-bg); color: var(--warn); padding: 8px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 12px; }
+  #toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #222; color: #fff; padding: 10px 16px; border-radius: 8px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 50; max-width: 90vw; }
+  #toast.show { opacity: .95; }
+  #loading { padding: 60px; text-align: center; color: var(--ink-2); }
+  dialog { border: 0; border-radius: 12px; padding: 0; width: min(720px, 94vw); }
+  dialog .hd { background: var(--red); color: #fff; padding: 12px 16px; font-weight: 700; display: flex; justify-content: space-between; }
+  dialog .bd { padding: 16px; }
+  dialog textarea { width: 100%; min-height: 320px; font-family: inherit; font-size: 14px; line-height: 1.5; padding: 10px; border: 1px solid var(--line); border-radius: 8px; }
+  .form { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; align-items: end; }
+  .form label { font-size: 12px; color: var(--ink-2); display: grid; gap: 4px; }
+  @media (max-width: 760px) {
+    .weeks { grid-template-columns: 1fr 1fr; }
+    .links { grid-template-columns: 1fr; }
+    .task { grid-template-columns: 64px 1fr; }
+    .task .act { grid-column: 1 / -1; }
+    main { padding: 14px 12px 60px; }
+    header { position: static; } nav { position: static; }
+  }
+</style>
+
+</head>
+<body>
+  <header>
+    <h1>CƠ ĐỘNG MKTPRO · DT30</h1>
+    <div class="who"><span id="who"></span><span id="upd" class="muted" style="color:#fff;opacity:.8"></span>
+      <button class="btn ghost" style="padding:4px 10px" onclick="load()">Làm mới</button><button class="btn ghost" id="outBtn" style="padding:4px 10px;display:none" onclick="doLogout()">Đăng xuất</button></div>
+  </header>
+  <nav>
+    <button data-p="kyLuat" class="on" onclick="go('kyLuat')">Kỷ luật TP</button>
+    <button data-p="checklist" onclick="go('checklist')">Checklist 4 tuần</button>
+    <button data-p="lich" onclick="go('lich')">Dự án &amp; lịch truyền thông</button>
+    <button data-p="congNo" onclick="go('congNo')">Công nợ sắp đến hạn</button>
+  </nav>
+  <main id="main"></main>
+  <div id="toast"></div>
+  <dialog id="msgDlg">
+    <div class="hd"><span id="msgTitle"></span><button class="btn ghost" style="padding:2px 10px" onclick="document.getElementById('msgDlg').close()">Đóng</button></div>
+    <div class="bd">
+      <textarea id="msgText"></textarea>
+      <div class="bar" style="margin-top:10px">
+        <button class="btn" onclick="copyMsg()">Copy tin nhắn</button>
+        <span class="muted">Sửa trực tiếp trong khung nếu cần. Khi dán vào Zalo, gõ lại @ để tag đúng người.</span>
+      </div>
+    </div>
+  </dialog>
+  <script src="config.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script>
+/* ===== Kết nối Google Sheet trực tiếp từ trình duyệt (thay cho Code.gs của Apps Script) ===== */
+(function () {
+  var CLIENT_ID = window.CODONG_CLIENT_ID || '';
+  var SCOPES = 'https://www.googleapis.com/auth/spreadsheets openid email';
+  var TZ = 'Asia/Ho_Chi_Minh';
+  var token = null, tokenExp = 0, tokenClient = null, email = '', canEditFlag = true;
+
+  // TỆP GỘP TỰ ĐỘNG từ thư mục apps-script/ (Config.gs + Logic.gs + Code.gs). Sửa ở apps-script/ rồi chạy lại scripts/build-dist.js
+
+/**
+ * Cấu hình hệ thống Cơ Động.
+ * Đổi ID file hoặc tên tab ở đây nếu Google Sheet thay đổi.
+ */
+var CFG = {
+  // File "CẨM NANG CƠ ĐỘNG" (đo lường kỷ luật, checklist 4 tuần, tham số)
+  CAM_NANG_ID: '1lOH-l5wiunaYphAVftNrtC_ga4QwwM5uy_8adRzc3GM',
+  // File "Nhắc thu hồi công nợ"
+  CONG_NO_ID: '17-ZYspiLXLmaR080EIn6OQ_UIDSXMsT7k6K8ZLS6cHE',
+
+  TAB_KY_LUAT: 'ĐO LƯỜNG KỶ LUẬT DT30',
+  TAB_CHECKLIST: 'CHECKLIST 4 TUẦN',
+  TAB_THAM_SO: 'THAM SỐ KỶ LUẬT',
+  TAB_CONG_NO: 'MKTPRO_SaleAdmin_ViecCanLam',
+
+  // Dòng dữ liệu đầu tiên của mỗi tab
+  KY_LUAT_FIRST_ROW: 2,
+  CHECKLIST_FIRST_ROW: 3,
+  MAX_ROWS: 200,
+
+  // % hoàn thành tối thiểu để được tính ĐẠT
+  MUC_TIEU_DAT: 1,
+
+  // Lịch truyền thông cố định (thứ: 0 = Chủ nhật, 1 = Thứ 2 ... 6 = Thứ 7)
+  LICH: {
+    checklist: { thu: 1, gio: '21:00' },          // bài checklist tuần (chưa chốt, đang để Thứ 2)
+    nhac: [{ thu: 3, gio: '21:00' }, { thu: 5, gio: '21:00' }],
+    baoCaoNgay: '20:00',
+    nghiemThuTruoc: 4                              // nhắc thu file nghiệm thu trước ngày kết thúc N ngày
+  },
+
+  // Các khối cần lấy trong sheet công nợ (bắt đầu bằng các mã này)
+  CONG_NO_KHOI: ['1.', '2.1', '2.2']
+};
+
+
+/**
+ * Logic thuần (không gọi Google API) để có thể kiểm thử bằng Node.
+ */
+
+// Vị trí cột (0-based) trong tab ĐO LƯỜNG KỶ LUẬT DT30
+var KL = {
+  tuan: 0, duAn: 1, gd: 2, tp: 3, batDau: 4, tuanDA: 5,
+  coaching: 6, khoe1: 7, khoe2: 8, tagline: 9, bld1: 10, bld2: 11, bld3: 12,
+  checklist: 13, mtkdMuon: 14, soLanMuon: 15,
+  khoeDat: 16, bldDat: 17, pct: 18, vdKhoe: 19, vdBld: 20, vdMuon: 21, tongVd: 22, thu1: 23, ghiChu: 24,
+  WIDTH: 25
+};
+// Cột (1-based) được phép sửa từ web trong tab kỷ luật
+var KL_EDITABLE = { 7: 'bool', 8: 'bool', 9: 'bool', 10: 'bool', 11: 'bool', 12: 'bool', 13: 'bool', 15: 'bool', 16: 'number', 25: 'text' };
+
+// Vị trí cột (0-based) trong tab CHECKLIST 4 TUẦN
+var CL = {
+  duAn: 0, gd: 1, tp: 2, batDau: 3, ketThuc: 4, tuanHienTai: 5,
+  itemStart: 6, itemEnd: 29,           // G..AD
+  weeks: [[6, 15], [16, 20], [21, 24], [25, 29]],
+  pct: [30, 31, 32, 33],               // AE..AH
+  linkMtkd: 34, linkBtcv: 35, ghiChu: 36,
+  WIDTH: 37
+};
+var CL_EDITABLE = (function () {
+  var m = {};
+  for (var c = 7; c <= 30; c++) m[c] = 'bool';
+  m[35] = 'url'; m[36] = 'url'; m[37] = 'text';
+  return m;
+})();
+
+function toBool_(v) { return v === true || v === 'TRUE' || v === 'true'; }
+function toNum_(v) { return (v === '' || v === null || v === undefined || isNaN(Number(v))) ? null : Number(v); }
+function toStr_(v) { return v === null || v === undefined ? '' : String(v); }
+
+/** Chuyển 1 dòng giá trị của tab kỷ luật thành object. fmtDate: Date|any -> 'yyyy-mm-dd' | '' */
+function mapKyLuatRow(v, rowNumber, fmtDate) {
+  return {
+    row: rowNumber,
+    tuan: fmtDate(v[KL.tuan]), duAn: toStr_(v[KL.duAn]).trim(), gd: toStr_(v[KL.gd]).trim(), tp: toStr_(v[KL.tp]).trim(),
+    batDau: fmtDate(v[KL.batDau]), tuanDA: toNum_(v[KL.tuanDA]),
+    coaching: toBool_(v[KL.coaching]), khoe1: toBool_(v[KL.khoe1]), khoe2: toBool_(v[KL.khoe2]), tagline: toBool_(v[KL.tagline]),
+    bld1: toBool_(v[KL.bld1]), bld2: toBool_(v[KL.bld2]), bld3: toBool_(v[KL.bld3]),
+    checklist: toBool_(v[KL.checklist]), mtkdMuon: toBool_(v[KL.mtkdMuon]), soLanMuon: toNum_(v[KL.soLanMuon]) || 0,
+    khoeDat: toNum_(v[KL.khoeDat]) || 0, bldDat: toNum_(v[KL.bldDat]) || 0, pct: toNum_(v[KL.pct]),
+    vdKhoe: toNum_(v[KL.vdKhoe]), vdBld: toNum_(v[KL.vdBld]), vdMuon: toNum_(v[KL.vdMuon]) || 0, tongVd: toNum_(v[KL.tongVd]) || 0,
+    thu1: toStr_(v[KL.thu1]), ghiChu: toStr_(v[KL.ghiChu])
+  };
+}
+
+/** Chuyển 1 dòng của tab checklist thành object. */
+function mapChecklistRow(v, rowNumber, fmtDate) {
+  var items = [];
+  for (var c = CL.itemStart; c <= CL.itemEnd; c++) items.push(toBool_(v[c]));
+  return {
+    row: rowNumber,
+    duAn: toStr_(v[CL.duAn]).trim(), gd: toStr_(v[CL.gd]).trim(), tp: toStr_(v[CL.tp]).trim(),
+    batDau: fmtDate(v[CL.batDau]), ketThuc: fmtDate(v[CL.ketThuc]), tuanHienTai: toNum_(v[CL.tuanHienTai]),
+    items: items,
+    pct: CL.pct.map(function (c) { return toNum_(v[c]); }),
+    linkMtkd: toStr_(v[CL.linkMtkd]), linkBtcv: toStr_(v[CL.linkBtcv]), ghiChu: toStr_(v[CL.ghiChu])
+  };
+}
+
+/**
+ * Đọc các khối trong sheet "MKTPRO_SaleAdmin_ViecCanLam".
+ * Sheet chia 4 nhóm cột (dòng 2 là tên nhóm), trong mỗi nhóm có các khối
+ * bắt đầu bằng tiêu đề "1. ...", "2.1 ...", "2.2 ...", dòng kế là tiêu đề cột.
+ * values: mảng 2 chiều (giá trị hiển thị). codes: danh sách mã khối cần lấy.
+ */
+function parseCongNo(values, codes) {
+  var groups = [];
+  var groupRow = values[1] || [];
+  for (var c = 0; c < groupRow.length; c++) {
+    var name = toStr_(groupRow[c]).trim();
+    if (name) groups.push({ col: c, name: name.replace(/^[—\-\s]+/, '') });
+  }
+  var matchCode = function (title) { return codes.filter(function (k) { return title.indexOf(k + ' ') === 0; })[0]; };
+  // Dòng tiêu đề khối: dòng mà ít nhất 1 nhóm có tiêu đề hợp lệ (nhóm khác có thể để trống tiêu đề)
+  var titleRows = {};
+  for (var r0 = 2; r0 < values.length; r0++) {
+    groups.forEach(function (g) {
+      var t = toStr_(values[r0][g.col]).trim();
+      var k = t && matchCode(t);
+      if (k && !titleRows[r0]) titleRows[r0] = k;
+    });
+  }
+  var out = [];
+  groups.forEach(function (g, gi) {
+    var endCol = gi + 1 < groups.length ? groups[gi + 1].col : (groupRow.length || 999);
+    for (var r = 2; r < values.length; r++) {
+      if (!titleRows[r]) continue;
+      var title = toStr_(values[r][g.col]).trim();
+      if (title && !matchCode(title)) continue;           // ô có chữ khác (dòng dữ liệu) -> không phải tiêu đề
+      var code = title ? matchCode(title) : titleRows[r];
+      if (!title) {
+        // nhóm mượn tiêu đề của nhóm bên cạnh: chỉ nhận khi dòng kế là tiêu đề bảng thật
+        if (!/^khách hàng$/i.test(toStr_((values[r + 1] || [])[g.col]).trim())) continue;
+        title = code;
+      }
+      // tiêu đề cột ở dòng kế
+      var hdrRow = values[r + 1] || [];
+      var cols = [];
+      for (var c2 = g.col; c2 < endCol; c2++) {
+        var h = toStr_(hdrRow[c2]).trim();
+        if (!h) { if (cols.length) break; else continue; }
+        cols.push({ col: c2, name: h });
+      }
+      if (!cols.length) continue;
+      var rows = [];
+      for (var r2 = r + 2; r2 < values.length; r2++) {
+        var first = toStr_(values[r2][cols[0].col]).trim();
+        if (!first || /^\d(\.\d)?\s/.test(first)) break;
+        if (/^#(REF|N\/A|VALUE|ERROR)/.test(first)) continue;
+        rows.push(cols.map(function (cc) { return toStr_(values[r2][cc.col]).trim(); }));
+      }
+      out.push({ nhom: g.name, code: code, tieuDe: title, cot: cols.map(function (x) { return x.name; }), dong: rows });
+    }
+  });
+  return out;
+}
+
+/* ---------- Ngày tháng dạng 'yyyy-mm-dd' (tính theo UTC để không lệch múi giờ) ---------- */
+function isoToMs_(iso) { var p = iso.split('-'); return Date.UTC(+p[0], +p[1] - 1, +p[2]); }
+function msToIso_(ms) { return new Date(ms).toISOString().slice(0, 10); }
+function addDays(iso, n) { return msToIso_(isoToMs_(iso) + n * 864e5); }
+function diffDays(a, b) { return Math.round((isoToMs_(a) - isoToMs_(b)) / 864e5); }
+function dow(iso) { return new Date(isoToMs_(iso)).getUTCDay(); }
+function mondayOf(iso) { var d = dow(iso); return addDays(iso, d === 0 ? -6 : 1 - d); }
+/** Tuần dự án (1, 2, 3, 4, 5...) tính từ ngày bắt đầu; ngày 1–7 là tuần 1. */
+function projectWeek(batDau, iso) { return Math.max(1, Math.floor(diffDays(iso, batDau) / 7) + 1); }
+
+/**
+ * Lập danh sách việc truyền thông cho 1 ngày.
+ * projects: [{duAn, tp, gd, batDau, ketThuc}] ; lich: CFG.LICH
+ */
+function tasksForDay(projects, iso, lich) {
+  var tasks = [];
+  var d = dow(iso);
+  projects.forEach(function (p) {
+    if (!p.duAn || !p.batDau) return;
+    var ketThuc = p.ketThuc || addDays(p.batDau, 30);
+    if (diffDays(iso, p.batDau) < 0) return;               // chưa bắt đầu
+    var conLai = diffDays(ketThuc, iso);
+    var tuan = projectWeek(p.batDau, iso);
+    var base = { duAn: p.duAn, tp: p.tp, gd: p.gd, tuan: Math.min(tuan, 4), nhom: 'AE ' + p.duAn };
+    if (iso === p.batDau) {
+      tasks.push(Object.assign({ loai: 'vinhDanh', gio: 'Ngay khi nhận', tieuDe: 'Vinh danh GĐ + TP/TN, gửi bộ tài liệu' }, base));
+      tasks.push(Object.assign({ loai: 'loTrinh', gio: 'Sau tin vinh danh', tieuDe: 'Gửi lộ trình 4 tuần' }, base));
+    }
+    if (conLai < -7) return;                                // đã quá hạn lâu, không truyền thông định kỳ
+    if (tuan <= 4 || conLai >= 0) {
+      if (d === lich.checklist.thu) tasks.push(Object.assign({ loai: 'checklist', gio: lich.checklist.gio, tieuDe: 'Checklist tuần ' + Math.min(tuan, 4) }, base));
+      lich.nhac.forEach(function (n) {
+        if (d === n.thu) tasks.push(Object.assign({ loai: 'nhac', gio: n.gio, tieuDe: 'Nhắc checklist tuần ' + Math.min(tuan, 4) }, base));
+      });
+    }
+    if (conLai === lich.nghiemThuTruoc || conLai === lich.nghiemThuTruoc - 1) {
+      tasks.push(Object.assign({ loai: 'nghiemThu', gio: 'Trong ngày', tieuDe: 'Thu file nghiệm thu (còn ' + conLai + ' ngày)', conLai: conLai }, base));
+    }
+  });
+  if (projects.length) tasks.push({ loai: 'baoCaoNgay', gio: lich.baoCaoNgay, tieuDe: 'Tổng hợp báo cáo ngày', nhom: 'Chạy gói DT30 và DT30 mini - MKTPRO', duAn: '', tp: '', gd: '' });
+  tasks.sort(function (a, b) { return String(a.gio).localeCompare(String(b.gio)); });
+  return tasks;
+}
+
+/** Trạng thái dự án theo ngày hôm nay */
+function projectStatus(p, iso) {
+  var ketThuc = p.ketThuc || addDays(p.batDau, 30);
+  var conLai = diffDays(ketThuc, iso);
+  var tuan = projectWeek(p.batDau, iso);
+  var trangThai = conLai < 0 ? 'Quá hạn nghiệm thu' : (conLai <= 4 ? 'Sắp nghiệm thu' : 'Đang chạy');
+  return { tuan: tuan, conLai: conLai, ketThuc: ketThuc, trangThai: trangThai };
+}
+
+
+
+  /* ---------- Đăng nhập ---------- */
+  try {
+    var saved = JSON.parse(sessionStorage.getItem('cd-token') || 'null');
+    if (saved && saved.exp > Date.now() + 60000) { token = saved.t; tokenExp = saved.exp; email = saved.e || ''; }
+  } catch (e) {}
+
+  function initClient() {
+    if (tokenClient || !(window.google && google.accounts && google.accounts.oauth2)) return !!tokenClient;
+    tokenClient = google.accounts.oauth2.initTokenClient({ client_id: CLIENT_ID, scope: SCOPES, callback: function () {} });
+    return true;
+  }
+
+  function signIn(prompt) {
+    return new Promise(function (resolve, reject) {
+      if (!initClient()) return reject(new Error('Chưa tải xong thư viện đăng nhập Google, thử lại sau vài giây.'));
+      tokenClient.callback = function (r) {
+        if (r.error) return reject(new Error('Đăng nhập không thành công: ' + r.error));
+        token = r.access_token; tokenExp = Date.now() + (Number(r.expires_in) || 3600) * 1000;
+        fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers: { Authorization: 'Bearer ' + token } })
+          .then(function (x) { return x.json(); }).then(function (u) { email = (u.email || '').toLowerCase(); })
+          .catch(function () {}).then(function () {
+            try { sessionStorage.setItem('cd-token', JSON.stringify({ t: token, exp: tokenExp, e: email })); } catch (e) {}
+            resolve();
+          });
+      };
+      tokenClient.error_callback = function (e) { reject(new Error(e && e.type === 'popup_closed' ? 'Bạn đã đóng cửa sổ đăng nhập.' : 'Trình duyệt chặn cửa sổ đăng nhập. Cho phép popup rồi thử lại.')); };
+      tokenClient.requestAccessToken({ prompt: prompt == null ? '' : prompt });
+    });
+  }
+
+  function signOut() {
+    if (token && window.google && google.accounts) google.accounts.oauth2.revoke(token, function () {});
+    token = null; tokenExp = 0; email = '';
+    try { sessionStorage.removeItem('cd-token'); } catch (e) {}
+  }
+
+  function ensureToken() {
+    if (token && tokenExp > Date.now() + 60000) return Promise.resolve();
+    return signIn('');
+  }
+
+  /* ---------- Gọi Google Sheets API ---------- */
+  function call(method, url, body, retried) {
+    return ensureToken().then(function () {
+      return fetch(url, {
+        method: method,
+        headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body: body ? JSON.stringify(body) : undefined
+      });
+    }).then(function (res) {
+      if (res.status === 401 && !retried) { token = null; return call(method, url, body, true); }
+      return res.json().catch(function () { return {}; }).then(function (j) {
+        if (res.ok) return j;
+        var msg = (j.error && j.error.message) || ('Lỗi ' + res.status);
+        if (res.status === 403) msg = 'Không có quyền: tài khoản ' + (email || 'này') + ' chưa được chia sẻ file hoặc chỉ có quyền xem.';
+        if (res.status === 404) msg = 'Không tìm thấy file hoặc tab trong Google Sheet.';
+        var err = new Error(msg); err.status = res.status; throw err;
+      });
+    });
+  }
+
+  var BASE = 'https://sheets.googleapis.com/v4/spreadsheets/';
+  function rng(tab, a1) { return "'" + tab.replace(/'/g, "''") + "'!" + a1; }
+  function get(id, range, formatted) {
+    var q = formatted ? 'valueRenderOption=FORMATTED_VALUE' : 'valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=SERIAL_NUMBER';
+    return call('GET', BASE + id + '/values/' + encodeURIComponent(range) + '?' + q).then(function (j) { return j.values || []; });
+  }
+  function put(id, range, values, userEntered) {
+    return call('PUT', BASE + id + '/values/' + encodeURIComponent(range) + '?valueInputOption=' + (userEntered ? 'USER_ENTERED' : 'RAW'),
+      { range: range, majorDimension: 'ROWS', values: values });
+  }
+  function col(n) { var s = ''; while (n > 0) { var m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; }
+  function pad(rows, w) { return rows.map(function (r) { r = (r || []).slice(); while (r.length < w) r.push(''); return r; }); }
+
+  /* Ngày trong Sheet (số serial) -> 'yyyy-mm-dd' */
+  function fmtDate(v) {
+    if (typeof v === 'number' && v > 1) return new Date(Math.round((v - 25569) * 864e5)).toISOString().slice(0, 10);
+    var m = typeof v === 'string' && v.trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    if (m) return m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2);
+    return '';
+  }
+  function today() { return new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); }
+
+  function readRows(tab, first, width, keyCol, mapper) {
+    var last = first + CFG.MAX_ROWS - 1;
+    return get(CFG.CAM_NANG_ID, rng(tab, 'A' + first + ':' + col(width) + last)).then(function (vals) {
+      var out = [];
+      pad(vals, width).forEach(function (v, i) {
+        if (String(v[keyCol]).trim() === '') return;
+        out.push(mapper(v, first + i, fmtDate));
+      });
+      return out;
+    });
+  }
+
+  function noEdit(e) {
+    if (e && e.status === 403) { canEditFlag = false; throw new Error('Bạn chỉ có quyền xem. Nhờ quản lý cấp quyền sửa file Cẩm nang Cơ Động.'); }
+    throw e;
+  }
+
+  /* ---------- API giống hệt bản Apps Script ---------- */
+  var API = {};
+
+  API.apiBootstrap = function () {
+    return get(CFG.CAM_NANG_ID, rng(CFG.TAB_THAM_SO, 'A2:B6')).then(function (v) {
+      v = pad(v, 2);
+      return { khoeYeuCau: (v[0] || [])[1], bldYeuCau: (v[1] || [])[1], phat2: (v[2] || [])[1], phat3: (v[3] || [])[1], phatMuon: (v[4] || [])[1] };
+    }).catch(function () { return {}; }).then(function (thamSo) {
+      return { email: email, canEdit: canEditFlag, today: today(), lich: CFG.LICH, mucTieuDat: CFG.MUC_TIEU_DAT, thamSo: thamSo };
+    });
+  };
+
+  API.apiKyLuat = function () { return readRows(CFG.TAB_KY_LUAT, CFG.KY_LUAT_FIRST_ROW, KL.WIDTH, KL.duAn, mapKyLuatRow); };
+
+  API.apiChecklist = function () {
+    var r = CFG.CHECKLIST_FIRST_ROW - 1;
+    return Promise.all([
+      get(CFG.CAM_NANG_ID, rng(CFG.TAB_CHECKLIST, col(CL.itemStart + 1) + r + ':' + col(CL.itemEnd + 1) + r), true),
+      readRows(CFG.TAB_CHECKLIST, CFG.CHECKLIST_FIRST_ROW, CL.WIDTH, CL.duAn, mapChecklistRow)
+    ]).then(function (x) {
+      var labels = pad(x[0], CL.itemEnd - CL.itemStart + 1)[0] || [];
+      return { labels: labels, weeks: CL.weeks.map(function (w) { return [w[0] - CL.itemStart, w[1] - CL.itemStart]; }), rows: x[1] };
+    });
+  };
+
+  API.apiCongNo = function () {
+    return get(CFG.CONG_NO_ID, rng(CFG.TAB_CONG_NO, 'A1:AN80'), true).then(function (v) {
+      return parseCongNo(pad(v, 40), CFG.CONG_NO_KHOI);
+    });
+  };
+
+  function buildLich(rows, iso) {
+    var projects = rows.filter(function (p) { return p.batDau; });
+    var duAn = projects.map(function (p) {
+      var st = projectStatus(p, iso);
+      return { duAn: p.duAn, gd: p.gd, tp: p.tp, batDau: p.batDau, ketThuc: st.ketThuc, tuan: st.tuan, conLai: st.conLai, trangThai: st.trangThai };
+    });
+    var ngay = [];
+    for (var i = 0; i < 7; i++) { var d = addDays(iso, i); ngay.push({ ngay: d, thu: dow(d), viec: tasksForDay(projects, d, CFG.LICH) }); }
+    return { duAn: duAn, ngay: ngay };
+  }
+
+  API.apiAll = function () {
+    return API.apiBootstrap().then(function (boot) {
+      var res = { boot: boot, kyLuat: [], checklist: null, congNo: null, loi: {} };
+      return Promise.all([
+        API.apiKyLuat().then(function (x) { res.kyLuat = x; }, function (e) { res.loi.kyLuat = e.message; }),
+        API.apiChecklist().then(function (x) { res.checklist = x; }, function (e) { res.loi.checklist = e.message; }),
+        API.apiCongNo().then(function (x) { res.congNo = x; }, function (e) { res.loi.congNo = e.message; })
+      ]).then(function () {
+        if (res.loi.kyLuat && res.loi.checklist) throw new Error(res.loi.kyLuat);
+        res.lich = buildLich(res.checklist ? res.checklist.rows : [], boot.today);
+        return res;
+      });
+    });
+  };
+
+  API.apiSetCell = function (tab, row, c, value) {
+    var conf = tab === 'kyLuat'
+      ? { name: CFG.TAB_KY_LUAT, first: CFG.KY_LUAT_FIRST_ROW, allow: KL_EDITABLE, width: KL.WIDTH, mapper: mapKyLuatRow }
+      : tab === 'checklist'
+        ? { name: CFG.TAB_CHECKLIST, first: CFG.CHECKLIST_FIRST_ROW, allow: CL_EDITABLE, width: CL.WIDTH, mapper: mapChecklistRow }
+        : null;
+    if (!conf) return Promise.reject(new Error('Tab không hợp lệ.'));
+    row = Number(row); c = Number(c);
+    if (!(row >= conf.first && row < conf.first + CFG.MAX_ROWS)) return Promise.reject(new Error('Dòng không hợp lệ.'));
+    var kind = conf.allow[c];
+    if (!kind) return Promise.reject(new Error('Cột này không được sửa từ web.'));
+    var v;
+    if (kind === 'bool') v = value === true || value === 'true';
+    else if (kind === 'number') { v = value === '' ? '' : Number(value); if (v !== '' && (isNaN(v) || v < 0)) return Promise.reject(new Error('Phải nhập số ≥ 0.')); }
+    else if (kind === 'url') { v = String(value || '').trim(); if (v && !/^https?:\/\//i.test(v)) return Promise.reject(new Error('Link phải bắt đầu bằng http:// hoặc https://')); }
+    else v = String(value || '').slice(0, 2000);
+    return put(CFG.CAM_NANG_ID, rng(conf.name, col(c) + row), [[v]], false).catch(noEdit).then(function () {
+      return get(CFG.CAM_NANG_ID, rng(conf.name, 'A' + row + ':' + col(conf.width) + row));
+    }).then(function (vals) { return conf.mapper(pad(vals, conf.width)[0] || pad([[]], conf.width)[0], row, fmtDate); });
+  };
+
+  API.apiAddProject = function (p) {
+    if (!p || !p.duAn || !p.batDau) return Promise.reject(new Error('Cần tên dự án và ngày bắt đầu.'));
+    var first = CFG.CHECKLIST_FIRST_ROW;
+    return get(CFG.CAM_NANG_ID, rng(CFG.TAB_CHECKLIST, 'A' + first + ':A' + (first + CFG.MAX_ROWS - 1))).then(function (names) {
+      names = pad(names, 1); while (names.length < CFG.MAX_ROWS) names.push(['']);
+      var target = -1;
+      for (var i = 0; i < names.length; i++) {
+        var n = String(names[i][0]).trim();
+        if (n.toLowerCase() === String(p.duAn).trim().toLowerCase()) throw new Error('Dự án "' + p.duAn + '" đã có trong checklist.');
+        if (!n && target < 0) target = first + i;
+      }
+      if (target < 0) throw new Error('Bảng checklist đã đầy.');
+      return put(CFG.CAM_NANG_ID, rng(CFG.TAB_CHECKLIST, 'A' + target + ':C' + target),
+        [[String(p.duAn).trim(), String(p.gd || '').trim(), String(p.tp || '').trim()]], false)
+        .then(function () { return put(CFG.CAM_NANG_ID, rng(CFG.TAB_CHECKLIST, 'D' + target), [[p.batDau]], true); })
+        .catch(noEdit);
+    }).then(function () { return API.apiChecklist(); });
+  };
+
+  API.apiAddWeek = function (mondayIso) {
+    mondayIso = mondayOf(mondayIso || today());
+    var first = CFG.KY_LUAT_FIRST_ROW;
+    return Promise.all([API.apiChecklist(), get(CFG.CAM_NANG_ID, rng(CFG.TAB_KY_LUAT, 'A' + first + ':B' + (first + CFG.MAX_ROWS - 1)))]).then(function (x) {
+      var projects = x[0].rows.filter(function (p) {
+        if (!p.batDau) return false;
+        var st = projectStatus(p, mondayIso);
+        return diffDays(addDays(mondayIso, 6), p.batDau) >= 0 && st.conLai >= -7;
+      });
+      var vals = pad(x[1], 2); while (vals.length < CFG.MAX_ROWS) vals.push(['', '']);
+      var have = {}, empty = [];
+      vals.forEach(function (v, i) {
+        var name = String(v[1]).trim();
+        if (name) { if (fmtDate(v[0]) === mondayIso) have[name.toLowerCase()] = true; }
+        else empty.push(first + i);
+      });
+      var add = projects.filter(function (p) { return !have[p.duAn.toLowerCase()]; });
+      if (add.length > empty.length) throw new Error('Bảng đo lường không đủ dòng trống.');
+      var chain = Promise.resolve();
+      add.forEach(function (p, i) {
+        var r = empty[i];
+        chain = chain.then(function () { return put(CFG.CAM_NANG_ID, rng(CFG.TAB_KY_LUAT, 'B' + r + ':D' + r), [[p.duAn, p.gd, p.tp]], false); })
+          .then(function () { return put(CFG.CAM_NANG_ID, rng(CFG.TAB_KY_LUAT, 'A' + r), [[mondayIso]], true); })
+          .then(function () { return put(CFG.CAM_NANG_ID, rng(CFG.TAB_KY_LUAT, 'E' + r), [[p.batDau]], true); });
+      });
+      return chain.catch(noEdit).then(function () { return API.apiKyLuat(); }).then(function (k) {
+        return { tuan: mondayIso, daThem: add.map(function (p) { return p.duAn; }), kyLuat: k };
+      });
+    });
+  };
+
+  window.CoDongAuth = {
+    configured: function () { return !!CLIENT_ID; },
+    signedIn: function () { return !!token && tokenExp > Date.now() + 60000; },
+    signIn: function () { return signIn('select_account'); },
+    signOut: signOut,
+    email: function () { return email; },
+    canEdit: function () { return canEditFlag; }
+  };
+  window.CoDongApi = API;
+})();
+
+  </script>
+  <script>
+/* ================= Gọi máy chủ ================= */
+function api(fn) {
+  var args = Array.prototype.slice.call(arguments, 1);
+  return window.CoDongApi[fn].apply(null, args).catch(function (e) {
+    if (S.data && !CoDongAuth.canEdit() && S.data.boot.canEdit) { S.data.boot.canEdit = false; setWho(); }
+    throw e;
+  });
+}
+function setWho() {
+  var d = S.data; if (!d) return;
+  document.getElementById('who').innerHTML = esc(d.boot.email || 'Chưa xác định email') +
+    ' <span class="badge">' + (d.boot.canEdit ? 'Đã đăng nhập' : 'Chỉ xem') + '</span>';
+  document.getElementById('outBtn').style.display = '';
+}
+function showLogin(msg) {
+  document.getElementById('main').innerHTML = '<div class="card" style="max-width:460px;margin:40px auto;text-align:center;padding:28px">' +
+    '<h2 style="margin-top:0">Đăng nhập để xem dữ liệu</h2><p class="muted">Dùng Gmail đã được chia sẻ file <b>Cẩm nang Cơ Động</b>. Ai có quyền sửa file thì tick được trên web.</p>' +
+    (msg ? '<div class="err">' + esc(msg) + '</div>' : '') +
+    '<button class="btn" style="padding:10px 20px;font-size:16px" onclick="doLogin()">Đăng nhập bằng Google</button></div>';
+}
+function doLogin() {
+  CoDongAuth.signIn().then(load).catch(function (e) { showLogin(errMsg(e)); });
+}
+function doLogout() {
+  CoDongAuth.signOut(); S.data = null;
+  document.getElementById('who').textContent = ''; document.getElementById('upd').textContent = '';
+  document.getElementById('outBtn').style.display = 'none';
+  showLogin();
+}
+
+/* ================= Trạng thái ================= */
+var S = { page: 'kyLuat', data: null, fWeek: '', fTp: '', fClTp: '', fClQ: '', busy: false };
+var THU = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+var KL_COL = { coaching: 7, khoe1: 8, khoe2: 9, tagline: 10, bld1: 11, bld2: 12, bld3: 13, mtkdMuon: 15, soLanMuon: 16, ghiChu: 25 };
+var CL_ITEM_COL0 = 7, CL_LINK_MTKD = 35, CL_LINK_BTCV = 36, CL_NOTE = 37;
+var LINKS = {
+  camNangTPTN: 'https://docs.google.com/spreadsheets/d/1-NJnNvNltJ4VMlsdeDxV705vtEuiTMs5A1hJ1gQomNo/edit?gid=754241720#gid=754241720',
+  coCheKhoe: 'https://docs.google.com/spreadsheets/d/1YQ9GFobbNCjZZXSf_wdNDqxPJM7SUlOyUD48sYVUEPM/edit?gid=0#gid=0',
+  fillTuan: 'https://docs.google.com/spreadsheets/d/1clkUBHGHAfMuNfTte09DIV-zbFsrR9aSca6N8TXEij4/htmlview',
+  mauMtkd: 'https://docs.google.com/spreadsheets/d/1-jkWhoVmiwvacfUkbhgBmLEcyN9_4LgJDyNyNwfuxSE/edit?usp=sharing'
+};
+
+/* ================= Tiện ích ================= */
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function vnd(n) { n = Number(n) || 0; return n.toLocaleString('vi-VN') + 'đ'; }
+function moneyCell(n) { return '<span class="money' + (n ? '' : ' zero') + '">' + (n ? vnd(n) : '–') + '</span>'; }
+function pct(x) { return x == null || x === '' ? '–' : Math.round(x * 100) + '%'; }
+function dmy(iso) { if (!iso) return ''; var p = iso.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
+function dm(iso) { if (!iso) return ''; var p = iso.split('-'); return p[2] + '/' + p[1]; }
+function uniq(a) { return a.filter(function (x, i) { return x && a.indexOf(x) === i; }); }
+function toast(msg) { var t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove('show'); }, 2600); }
+function errMsg(e) { return (e && (e.message || e.toString())) || 'Có lỗi xảy ra'; }
+function isoDow(iso) { var p = iso.split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).getUTCDay(); }
+function mondayOf(iso) { var d = isoDow(iso); var p = iso.split('-'); var t = Date.UTC(+p[0], +p[1] - 1, +p[2]) + (d === 0 ? -6 : 1 - d) * 864e5; return new Date(t).toISOString().slice(0, 10); }
+function canEdit() { return S.data && S.data.boot.canEdit; }
+function dis() { return canEdit() ? '' : ' disabled'; }
+
+/* ================= Tải dữ liệu ================= */
+function load() {
+  document.getElementById('main').innerHTML = '<div id="loading">Đang tải dữ liệu từ Google Sheet…</div>';
+  return api('apiAll').then(function (d) {
+    S.data = d;
+    var weeks = uniq(d.kyLuat.map(function (r) { return r.tuan; })).sort().reverse();
+    if (!S.fWeek || weeks.indexOf(S.fWeek) < 0) {
+      var cur = mondayOf(d.boot.today);
+      S.fWeek = weeks.indexOf(cur) >= 0 ? cur : (weeks[0] || '');
+    }
+    setWho();
+    document.getElementById('upd').textContent = 'Cập nhật ' + new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+    render();
+  }).catch(function (e) {
+    document.getElementById('main').innerHTML = '<div class="err">Không tải được dữ liệu: ' + esc(errMsg(e)) +
+      '<br>Nếu bạn chưa được chia sẻ file Cẩm nang Cơ Động, hãy nhờ quản lý chia sẻ cho email của bạn.</div>' +
+      '<button class="btn ghost" onclick="doLogout()">Đăng nhập tài khoản khác</button>';
+  });
+}
+
+function go(page) {
+  S.page = page;
+  document.querySelectorAll('nav button').forEach(function (b) { b.classList.toggle('on', b.dataset.p === page); });
+  render();
+  window.scrollTo(0, 0);
+}
+
+function render() {
+  if (!S.data) return;
+  var y = window.scrollY;
+  var html = { kyLuat: pageKyLuat, checklist: pageChecklist, lich: pageLich, congNo: pageCongNo }[S.page]();
+  document.getElementById('main').innerHTML = html;
+  window.scrollTo(0, y);
+}
+
+/* ================= Trang 1: Kỷ luật TP ================= */
+function tpSummary(rows, allRows, tp) {
+  var r = rows.filter(function (x) { return x.tp === tp; });
+  var n = r.length, ts = S.data.boot.thamSo || {};
+  var kyc = Number(ts.khoeYeuCau) || 3, byc = Number(ts.bldYeuCau) || 3;
+  var sum = function (k) { return r.reduce(function (a, x) { return a + (Number(x[k]) || 0); }, 0); };
+  var cnt = function (k) { return r.filter(function (x) { return x[k]; }).length; };
+  var pcts = r.map(function (x) { return x.pct; }).filter(function (x) { return x != null; });
+  var avg = pcts.length ? pcts.reduce(function (a, b) { return a + b; }, 0) / pcts.length : null;
+  var luyKe = allRows.filter(function (x) { return x.tp === tp; }).reduce(function (a, x) { return a + (x.tongVd || 0); }, 0);
+  return { tp: tp, n: n, khoe: sum('khoeDat') + ' / ' + n * kyc, bld: sum('bldDat') + ' / ' + n * byc,
+    coaching: cnt('coaching') + ' / ' + n, checklist: cnt('checklist') + ' / ' + n, avg: avg,
+    dat: avg != null && avg >= S.data.boot.mucTieuDat, vdTuan: sum('tongVd'), luyKe: luyKe, thu1: cnt('mtkdMuon') };
+}
+
+function pageKyLuat() {
+  var d = S.data, all = d.kyLuat;
+  var h = d.loi.kyLuat ? '<div class="err">' + esc(d.loi.kyLuat) + '</div>' : '';
+  var weeks = uniq(all.map(function (r) { return r.tuan; })).sort().reverse();
+  var tps = uniq(all.map(function (r) { return r.tp; })).sort();
+  var rows = all.filter(function (r) { return r.tuan === S.fWeek && (!S.fTp || r.tp === S.fTp); });
+  var weekEnded = S.fWeek && S.fWeek < mondayOf(d.boot.today);
+
+  h += '<div class="bar"><label>Tuần <select onchange="S.fWeek=this.value;render()">' +
+    weeks.map(function (w) { return '<option value="' + w + '"' + (w === S.fWeek ? ' selected' : '') + '>Từ ' + dmy(w) + '</option>'; }).join('') +
+    '</select></label><label>TP/TN <select onchange="S.fTp=this.value;render()"><option value="">Tất cả</option>' +
+    tps.map(function (t) { return '<option' + (t === S.fTp ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select></label>';
+  if (canEdit()) h += '<button class="btn ghost" onclick="addWeek()">+ Tạo dòng đo lường tuần này</button>';
+  h += '</div>';
+  if (!weekEnded) h += '<div class="note">Tuần này chưa kết thúc. Tiền vinh danh khoe và BC BLĐ sẽ tự tính sau 22h Chủ nhật.</div>';
+
+  if (!rows.length) return h + '<div class="empty">Chưa có dữ liệu cho tuần này.' + (canEdit() ? ' Bấm "Tạo dòng đo lường tuần này" để bắt đầu.' : '') + '</div>';
+
+  h += '<h2>Kết quả theo TP/TN</h2><div class="cards">';
+  uniq(rows.map(function (r) { return r.tp; })).sort().forEach(function (tp) {
+    var s = tpSummary(rows, all, tp);
+    h += '<div class="card"><h3>' + esc(tp) + ' <span class="pill ' + (s.avg == null ? 'gray' : s.dat ? 'ok' : 'bad') + '">' +
+      (s.avg == null ? 'Chưa có' : s.dat ? 'ĐẠT' : 'CHƯA ĐẠT') + '</span></h3>' +
+      '<div class="progress' + (s.avg >= 1 ? ' full' : '') + '"><i style="width:' + Math.round((s.avg || 0) * 100) + '%"></i></div>' +
+      '<div class="kv"><span>Hoàn thành trung bình</span><b>' + pct(s.avg) + '</b>' +
+      '<span>Số dự án</span><b>' + s.n + '</b>' +
+      '<span>Khoe CDN đạt / yêu cầu</span><b>' + s.khoe + '</b>' +
+      '<span>BC BLĐ đạt / yêu cầu</span><b>' + s.bld + '</b>' +
+      '<span>Coaching</span><b>' + s.coaching + '</b>' +
+      '<span>Checklist tuần đủ</span><b>' + s.checklist + '</b>' +
+      (s.thu1 ? '<span>Thu 1% lương (MTKD muộn)</span><b class="money">' + s.thu1 + ' lần</b>' : '') +
+      '<span>Vinh danh tuần này</span><b>' + moneyCell(s.vdTuan) + '</b>' +
+      '<span>Tổng vinh danh từ trước</span><b>' + moneyCell(s.luyKe) + '</b></div></div>';
+  });
+  h += '</div>';
+
+  h += '<h2>Chi tiết từng dự án</h2><div class="tbl-wrap"><table><thead><tr>' +
+    '<th>Dự án</th><th>TP/TN</th><th class="c">Tuần DA</th><th class="c">Coaching</th><th class="c">Khoe TĐ 1</th><th class="c">Khoe TĐ 2</th><th class="c">Tagline</th>' +
+    '<th class="c">BLĐ 1</th><th class="c">BLĐ 2</th><th class="c">BLĐ 3</th><th class="c">Đủ checklist</th><th class="c">MTKD muộn</th><th class="c">Số lần nộp muộn</th>' +
+    '<th class="c">%</th><th class="r">Vinh danh</th></tr></thead><tbody>';
+  rows.sort(function (a, b) { return a.tp.localeCompare(b.tp) || a.duAn.localeCompare(b.duAn); }).forEach(function (r) {
+    var cb = function (k) { return '<td class="c"><input type="checkbox"' + (r[k] ? ' checked' : '') + dis() + ' onchange="setKL(' + r.row + ',\'' + k + '\',this.checked,this)"></td>'; };
+    h += '<tr><td><b>' + esc(r.duAn) + '</b><div class="muted">GĐ ' + esc(r.gd) + '</div></td><td>' + esc(r.tp) + '</td><td class="c">' + (r.tuanDA || '') + '</td>' +
+      cb('coaching') + cb('khoe1') + cb('khoe2') + cb('tagline') + cb('bld1') + cb('bld2') + cb('bld3') +
+      '<td class="c">' + (r.checklist ? '<span class="pill ok">Đủ</span>' : '<span class="pill bad">Thiếu</span>') + '</td>' +
+      cb('mtkdMuon') +
+      '<td class="c"><input type="number" min="0" value="' + (r.soLanMuon || 0) + '"' + dis() + ' onchange="setKL(' + r.row + ',\'soLanMuon\',this.value,this)"></td>' +
+      '<td class="c"><b>' + pct(r.pct) + '</b></td><td class="r">' + moneyCell(r.tongVd) + '</td></tr>';
+  });
+  h += '</tbody></table></div><p class="muted">"Đủ checklist" tự lấy từ trang Checklist 4 tuần theo tuần hiện tại của dự án.</p>';
+  return h;
+}
+
+function setKL(row, key, val, el) {
+  el.disabled = true;
+  api('apiSetCell', 'kyLuat', row, KL_COL[key], val).then(function (nr) {
+    var i = S.data.kyLuat.findIndex(function (r) { return r.row === row; });
+    if (i >= 0) S.data.kyLuat[i] = nr;
+    toast('Đã lưu vào Google Sheet');
+    render();
+  }).catch(function (e) { toast(errMsg(e)); render(); });
+}
+
+function addWeek() {
+  var w = mondayOf(S.data.boot.today);
+  if (!confirm('Tạo dòng đo lường cho tuần bắt đầu ' + dmy(w) + ' cho các dự án đang chạy?')) return;
+  api('apiAddWeek', w).then(function (res) {
+    S.data.kyLuat = res.kyLuat; S.fWeek = res.tuan;
+    toast(res.daThem.length ? 'Đã thêm ' + res.daThem.length + ' dự án' : 'Tuần này đã có đủ dự án');
+    render();
+  }).catch(function (e) { toast(errMsg(e)); });
+}
+
+/* ================= Trang 2: Checklist 4 tuần ================= */
+function pageChecklist() {
+  var d = S.data, cl = d.checklist;
+  if (d.loi.checklist || !cl) return '<div class="err">' + esc(d.loi.checklist || 'Không đọc được checklist') + '</div>';
+  var tps = uniq(cl.rows.map(function (r) { return r.tp; })).sort();
+  var q = S.fClQ.toLowerCase();
+  var rows = cl.rows.filter(function (r) { return (!S.fClTp || r.tp === S.fClTp) && (!q || r.duAn.toLowerCase().indexOf(q) >= 0); });
+  var h = '<div class="bar"><label>TP/TN <select onchange="S.fClTp=this.value;render()"><option value="">Tất cả</option>' +
+    tps.map(function (t) { return '<option' + (t === S.fClTp ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select></label>' +
+    '<input type="text" placeholder="Tìm dự án…" value="' + esc(S.fClQ) + '" onchange="S.fClQ=this.value;render()">';
+  if (canEdit()) h += '<button class="btn" onclick="openAddProject()">+ Thêm dự án mới</button>';
+  h += '</div><div id="addProject"></div>';
+  if (!rows.length) return h + '<div class="empty">Không có dự án.</div>';
+
+  rows.forEach(function (r) {
+    var cur = Math.min(r.tuanHienTai || 1, 4);
+    h += '<div class="card" style="margin-bottom:12px"><h3><span>' + esc(r.duAn) + ' <span class="muted">· TP ' + esc(r.tp) + ' · GĐ ' + esc(r.gd) + '</span></span>' +
+      '<span class="pill ' + ((r.tuanHienTai || 0) > 4 ? 'bad' : 'warn') + '">Tuần ' + (r.tuanHienTai || '–') + '</span></h3>' +
+      '<div class="muted">Bắt đầu ' + dmy(r.batDau) + ' · Kết thúc ' + dmy(r.ketThuc) + '</div><div class="weeks">';
+    cl.weeks.forEach(function (w, wi) {
+      var p = r.pct[wi];
+      var late = (r.tuanHienTai || 0) > wi + 1 && p != null && p < 1;
+      h += '<div class="week' + (wi + 1 === cur ? ' now' : '') + (late ? ' late' : '') + '"><h4><span>Tuần ' + (wi + 1) + '</span><span>' + pct(p) + '</span></h4>' +
+        '<div class="progress' + (p >= 1 ? ' full' : '') + '"><i style="width:' + Math.round((p || 0) * 100) + '%"></i></div>';
+      for (var i = w[0]; i <= w[1]; i++) {
+        h += '<label class="item"><input type="checkbox"' + (r.items[i] ? ' checked' : '') + dis() +
+          ' onchange="setCL(' + r.row + ',' + (CL_ITEM_COL0 + i) + ',this.checked,this)"><span>' + esc(cl.labels[i]) + '</span></label>';
+      }
+      h += '</div>';
+    });
+    h += '</div><div class="links">' + linkField(r, 'linkMtkd', CL_LINK_MTKD, 'Link file MTKD') + linkField(r, 'linkBtcv', CL_LINK_BTCV, 'Link file BTCV') + '</div>';
+    if (r.ghiChu) h += '<p class="muted">Ghi chú: ' + esc(r.ghiChu) + '</p>';
+    h += '</div>';
+  });
+  return h;
+}
+
+function linkField(r, key, col, label) {
+  var v = r[key];
+  if (!canEdit()) return '<div><label>' + label + '</label>' + (v ? '<a href="' + esc(v) + '" target="_blank" rel="noopener">' + esc(v) + '</a>' : '<span class="muted">Chưa có</span>') + '</div>';
+  return '<div><label>' + label + (v ? ' · <a href="' + esc(v) + '" target="_blank" rel="noopener">mở</a>' : '') + '</label>' +
+    '<input type="url" placeholder="Dán link…" value="' + esc(v) + '" onchange="setCL(' + r.row + ',' + col + ',this.value,this)"></div>';
+}
+
+function setCL(row, col, val, el) {
+  el.disabled = true;
+  api('apiSetCell', 'checklist', row, col, val).then(function (nr) {
+    var rows = S.data.checklist.rows, i = rows.findIndex(function (r) { return r.row === row; });
+    if (i >= 0) rows[i] = nr;
+    // cột "Đủ checklist" bên kỷ luật thay đổi theo -> tải lại phần kỷ luật nhẹ nhàng
+    api('apiKyLuat').then(function (k) { S.data.kyLuat = k; });
+    toast('Đã lưu vào Google Sheet');
+    render();
+  }).catch(function (e) { toast(errMsg(e)); render(); });
+}
+
+function openAddProject() {
+  document.getElementById('addProject').innerHTML = '<div class="card" style="margin-bottom:14px"><h3>Thêm dự án mới</h3><div class="form">' +
+    '<label>Tên dự án<input type="text" id="npName"></label><label>GĐ<input type="text" id="npGd"></label>' +
+    '<label>TP/TN<input type="text" id="npTp"></label><label>Ngày bắt đầu<input type="date" id="npDate" value="' + S.data.boot.today + '"></label>' +
+    '<button class="btn" onclick="saveProject(this)">Lưu</button></div><p class="muted">Tên dự án phải gõ giống tên trong trang Kỷ luật để hai trang khớp nhau.</p></div>';
+}
+
+function saveProject(btn) {
+  var p = { duAn: document.getElementById('npName').value, gd: document.getElementById('npGd').value, tp: document.getElementById('npTp').value, batDau: document.getElementById('npDate').value };
+  btn.disabled = true;
+  api('apiAddProject', p).then(function (cl) { S.data.checklist = cl; toast('Đã thêm dự án ' + p.duAn); render(); })
+    .catch(function (e) { btn.disabled = false; toast(errMsg(e)); });
+}
+
+/* ================= Trang 3: Dự án & lịch truyền thông ================= */
+var LOAI_LABEL = { vinhDanh: 'Vinh danh', loTrinh: 'Lộ trình', checklist: 'Checklist', nhac: 'Nhắc', nghiemThu: 'Nghiệm thu', baoCaoNgay: 'Báo cáo' };
+
+function pageLich() {
+  var L = S.data.lich, today = S.data.boot.today;
+  var h = '<h2>Việc truyền thông hôm nay · ' + THU[isoDow(today)] + ' ' + dmy(today) + '</h2>';
+  h += taskList(L.ngay[0].viec, 0);
+  h += '<h2>6 ngày tới</h2>';
+  L.ngay.slice(1).forEach(function (n, i) {
+    h += '<h3 style="font-size:15px;margin:14px 0 6px">' + THU[n.thu] + ' ' + dmy(n.ngay) + '</h3>' + taskList(n.viec, i + 1);
+  });
+  h += '<h2>Dự án đang theo dõi</h2><div class="tbl-wrap"><table><thead><tr><th>Dự án</th><th>GĐ</th><th>TP/TN</th><th class="c">Bắt đầu</th><th class="c">Kết thúc</th><th class="c">Tuần</th><th class="c">Còn lại</th><th>Trạng thái</th></tr></thead><tbody>';
+  L.duAn.slice().sort(function (a, b) { return a.conLai - b.conLai; }).forEach(function (p) {
+    var cls = p.conLai < 0 ? 'bad' : p.conLai <= 4 ? 'warn' : 'ok';
+    h += '<tr><td><b>' + esc(p.duAn) + '</b></td><td>' + esc(p.gd) + '</td><td>' + esc(p.tp) + '</td><td class="c">' + dmy(p.batDau) + '</td><td class="c">' + dmy(p.ketThuc) +
+      '</td><td class="c">' + p.tuan + '</td><td class="c">' + (p.conLai < 0 ? 'Quá ' + (-p.conLai) + ' ngày' : p.conLai + ' ngày') + '</td><td><span class="pill ' + cls + '">' + esc(p.trangThai) + '</span></td></tr>';
+  });
+  h += '</tbody></table></div>';
+  h += '<p class="muted">Lịch cố định: checklist tuần ' + THU[S.data.boot.lich.checklist.thu] + ' ' + S.data.boot.lich.checklist.gio +
+    ' · nhắc ' + S.data.boot.lich.nhac.map(function (n) { return THU[n.thu] + ' ' + n.gio; }).join(', ') + ' · báo cáo ngày ' + S.data.boot.lich.baoCaoNgay + '.</p>';
+  return h;
+}
+
+function taskList(tasks, dayIdx) {
+  if (!tasks.length) return '<div class="empty">Không có việc.</div>';
+  return '<div class="list">' + tasks.map(function (t, i) {
+    return '<div class="task"><div class="gio">' + esc(t.gio) + '</div><div><span class="pill gray">' + (LOAI_LABEL[t.loai] || '') + '</span> <span class="t">' + esc(t.tieuDe) +
+      (t.duAn ? ' · ' + esc(t.duAn) : '') + '</span><div class="muted">Nhóm Zalo: ' + esc(t.nhom) + (t.tp ? ' · TP ' + esc(t.tp) : '') + '</div></div>' +
+      '<div class="act"><button class="btn ghost" onclick="openMsg(' + dayIdx + ',' + i + ')">Soạn tin</button></div></div>';
+  }).join('') + '</div>';
+}
+
+function openMsg(dayIdx, i) {
+  var day = S.data.lich.ngay[dayIdx], t = day.viec[i];
+  document.getElementById('msgTitle').textContent = t.tieuDe + (t.duAn ? ' · ' + t.duAn : '');
+  document.getElementById('msgText').value = buildMessage(t, day.ngay);
+  document.getElementById('msgDlg').showModal();
+}
+
+function copyMsg() {
+  var ta = document.getElementById('msgText'); ta.select();
+  (navigator.clipboard ? navigator.clipboard.writeText(ta.value) : Promise.reject()).then(function () { toast('Đã copy. Dán vào Zalo và gõ lại @ để tag đúng người.'); })
+    .catch(function () { document.execCommand('copy'); toast('Đã copy'); });
+}
+
+function missingItems(duAn, tuan) {
+  var cl = S.data.checklist; if (!cl) return [];
+  var r = cl.rows.filter(function (x) { return x.duAn.toLowerCase() === String(duAn).toLowerCase(); })[0];
+  if (!r) return [];
+  var w = cl.weeks[Math.min(tuan, 4) - 1], out = [];
+  for (var i = w[0]; i <= w[1]; i++) if (!r.items[i]) out.push(cl.labels[i]);
+  return out;
+}
+
+function weekLabels(tuan) {
+  var cl = S.data.checklist; if (!cl) return [];
+  var w = cl.weeks[tuan - 1]; return cl.labels.slice(w[0], w[1] + 1);
+}
+
+function buildMessage(t, iso) {
+  var at = function (x) { return '@' + (x || '[tên]'); };
+  var deadline = '[12H THỨ … NGÀY …]';
+  if (t.loai === 'vinhDanh') return 'Chúc mừng đồng chí ' + at(t.tp) + ' nhận dự án mới cùng với GĐ ' + at(t.gd) + '! Tôi gửi đồng chí các hạng mục cần báo cáo và follow chuẩn nhé! 🎉\n' +
+    'Dưới đây là tổng hợp bộ bí kíp giúp đc yên tâm triển khai đạt dự án hiệu quả!\n1. Cẩm nang TP/TN: ' + LINKS.camNangTPTN + '\n2. Cơ chế khoe + BTCV mới (100% thực hiện): ' + LINKS.coCheKhoe +
+    '\n\nĐồng chí có bất kỳ thắc mắc hay vấn đề gì xin hãy liên hệ với CƠ ĐỘNG để được hỗ trợ sớm nhất! 💪';
+  if (t.loai === 'loTrinh') return '🚨 TP/TN LƯU Ý: DT30 CÓ LỘ TRÌNH THU FILE THEO TỪNG TUẦN!\nTuần 1: Thu thông tin nền tảng DN + hoàn thiện kế hoạch, báo cáo tổng kết tuần 1.\n' +
+    'Tuần 2: Thu thông tin tài chính + bản so sánh MTKD/chi phí + báo cáo tổng kết tuần 2.\nTuần 3: Thu vấn đề CDN/Phòng MKT + tổng kết công việc Tuần 1 - 2 - 3.\n' +
+    'Tuần 4: Tổng hợp kết quả 30 ngày → đề xuất phương án → chốt combo & nghiệm thu dự án.\n\n👉 TP/TN chủ động chuẩn bị, tránh dồn file cuối dự án!';
+  if (t.loai === 'checklist' || t.loai === 'nhac') {
+    var miss = missingItems(t.duAn, t.tuan);
+    var head = t.loai === 'nhac' ? '⏰ NHẮC LẦN ' + (isoDow(iso) === 3 ? '2' : '3') + ' – ' : '';
+    if (t.tuan === 1 && t.loai === 'checklist') return head + '🚨 CƠ ĐỘNG THÔNG BÁO – CHECKLIST TUẦN 1 DỰ ÁN ' + t.duAn.toUpperCase() + ' ' + at(t.tp) + '\n' +
+      'Đồng chí TP/TN chú ý, tuần 1 cần hoàn tất và gửi lại Cơ động đủ đầu mục thông tin: ' + LINKS.fillTuan + '\n' +
+      weekLabels(1).map(function (x, i) { return (i + 1) + '. ' + x; }).join('\n') +
+      '\n🚩 DEADLINE: ' + deadline + ' >> phải thu được file ĐXP + file Kế hoạch Chiến lược + thông tin CDN/DN.\n📌 Đồng chí tự check trước khi gửi: đủ – đúng – đúng hạn.\n📍 Gửi riêng trong tin nhắn Cơ Động\n' +
+      'Có thắc mắc gì nhắn lại với Cơ Động biết nhé!\nYÊU CẦU: ĐC ' + at(t.tp) + ' CF TIM NHẬN THÔNG TIN!';
+    return head + '🚨 CƠ ĐỘNG THÔNG BÁO – CHECKLIST THÔNG TIN CẦN THU TUẦN ' + t.tuan + ' DỰ ÁN ' + t.duAn.toUpperCase() + '\n' +
+      (miss.length ? 'Hạng mục còn thiếu:\n' + miss.map(function (x) { return '❌ ' + x; }).join('\n') + '\n' : '✅ Đồng chí đã nộp đủ hạng mục tuần này, giữ phong độ nhé!\n') +
+      '🚩 DEADLINE: ' + deadline + '\nNhắc lần 2 >> Phạt 100.000đ\nNhắc lần 3 >> Phạt 300.000đ\n📍 FILE FILL THÔNG TIN TỪNG TUẦN: ' + LINKS.fillTuan +
+      '\n📌 FILE MẪU SO SÁNH MTKD: ' + LINKS.mauMtkd + '\n📌 ĐỒNG CHÍ ' + at(t.tp) + ' nhắn "xác nhận" sau khi đã nhận thông tin nhé!!!\n\nCó thắc mắc gì nhắn lại với Cơ Động biết nhé!';
+  }
+  if (t.loai === 'nghiemThu') return '⏳CHỈ CÒN ' + t.conLai + ' NGÀY NỮA ĐẾN HẠN NGHIỆM THU DỰ ÁN!\nĐồng chí ' + at(t.gd) + ' ' + at(t.tp) +
+    ' giúp Cơ động xác nhận sớm nhất những thông tin sau:\n📂 FILE MTKD + FILE nghiệm thu dự án\n🚀 Thời gian nghiệm thu\n\n💙 Chỉ mất vài phút cập nhật nhưng sẽ giúp cả đội phối hợp hiệu quả trong giai đoạn tiếp theo\nCảm ơn các đồng chí.';
+  if (t.loai === 'baoCaoNgay') {
+    var wk = mondayOf(iso);
+    var rows = S.data.kyLuat.filter(function (r) { return r.tuan === wk; });
+    var lines = rows.map(function (r) {
+      var thieu = [];
+      if (!r.coaching) thieu.push('coaching');
+      if (r.khoeDat < 3) thieu.push('khoe ' + r.khoeDat + '/3');
+      if (r.bldDat < 3) thieu.push('BLĐ ' + r.bldDat + '/3');
+      return (thieu.length ? '⚠️ ' : '✅ ') + r.duAn + ' (' + r.tp + '): ' + (thieu.length ? 'thiếu ' + thieu.join(', ') : 'đủ');
+    });
+    return '🔥 BÁO CÁO TIẾN ĐỘ DT30 NGÀY ' + dm(iso) + ' @All CÁC Đ/C GỬI BÁO CÁO ĐẦY ĐỦ NHÉ 💥\nCác đồng chí vui lòng chủ động check lại các phần\n✅ Coaching hằng tuần\n✅ Báo cáo BLĐ 3B/TUẦN\n✅ Khoe công việc 2B + khoe Tagline 1B\n\n' +
+      (lines.length ? 'TÌNH HÌNH TUẦN NÀY:\n' + lines.join('\n') + '\n\n' : '') + '📌 MẪU BTCV - KHOE CƠ CHẾ MỚI: ' + LINKS.coCheKhoe;
+  }
+  return '';
+}
+
+/* ================= Trang 4: Công nợ ================= */
+var CN_TITLE = { '1.': 'Cần nhắc ngay (đã quá hạn nhắc)', '2.1': 'Đã quá hạn, chưa thu / chưa chốt', '2.2': 'Sắp đến hạn trong 10 ngày tới' };
+function pageCongNo() {
+  var d = S.data;
+  if (d.loi.congNo) return '<div class="err">Không đọc được file công nợ: ' + esc(d.loi.congNo) + '<br>Bạn cần được chia sẻ quyền xem file "Nhắc thu hồi công nợ".</div>';
+  var blocks = d.congNo || [], h = '';
+  ['2.2', '1.', '2.1'].forEach(function (code) {
+    var bs = blocks.filter(function (b) { return b.code === code && b.dong.length; });
+    h += '<h2>' + CN_TITLE[code] + '</h2>';
+    if (!bs.length) { h += '<div class="empty">Không có khoản nào.</div>'; return; }
+    bs.forEach(function (b) {
+      h += '<h3 style="font-size:14px;margin:12px 0 6px">' + esc(b.nhom) + ' <span class="muted">(' + b.dong.length + ')</span></h3><div class="tbl-wrap"><table><thead><tr>' +
+        b.cot.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+        b.dong.map(function (r) { return '<tr>' + r.map(function (c, i) { return '<td' + (/^Số tiền/i.test(b.cot[i]) ? ' class="r"' : '') + '>' + esc(c) + '</td>'; }).join('') + '</tr>'; }).join('') +
+        '</tbody></table></div>';
+    });
+  });
+  return h + '<p class="muted">Nguồn: file "Nhắc thu hồi công nợ", sheet MKTPRO_SaleAdmin_ViecCanLam. Chỉ xem, sửa ở file gốc.</p>';
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+  if (!CoDongAuth.configured()) {
+    document.getElementById('main').innerHTML = '<div class="err">Web chưa được cấu hình: thiếu Google Client ID trong tệp config.js.</div>';
+    return;
+  }
+  if (CoDongAuth.signedIn()) load(); else showLogin();
+});
+</script>
+
+</body>
+</html>
