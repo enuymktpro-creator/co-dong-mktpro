@@ -1,2 +1,2 @@
-// Dán Google OAuth Client ID (dạng ...apps.googleusercontent.com) vào giữa hai dấu nháy.
-window.CODONG_CLIENT_ID = '';
+// Google OAuth Client ID của web Cơ Động MKTPRO
+window.CODONG_CLIENT_ID = '702932050406-9avvbj8n3tn1pkhb81pj16p0ngnha321.apps.googleusercontent.com';
